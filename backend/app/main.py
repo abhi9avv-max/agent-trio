@@ -3,7 +3,8 @@
 from contextlib import asynccontextmanager
 import os
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from threading import Lock
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -13,16 +14,30 @@ from app.database import Base, SessionLocal, engine, ensure_sqlite_migrations
 from app.routers import dashboard, events
 from app.seed import seed_demo_data_if_empty
 
+_init_lock = Lock()
+_db_initialized = False
+
+
+def initialize_database_once() -> None:
+    global _db_initialized
+    if _db_initialized:
+        return
+    with _init_lock:
+        if _db_initialized:
+            return
+        Base.metadata.create_all(bind=engine)
+        ensure_sqlite_migrations(engine)
+        db = SessionLocal()
+        try:
+            seed_demo_data_if_empty(db)
+        finally:
+            db.close()
+        _db_initialized = True
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    ensure_sqlite_migrations(engine)
-    db = SessionLocal()
-    try:
-        seed_demo_data_if_empty(db)
-    finally:
-        db.close()
+    initialize_database_once()
     yield
 
 
@@ -33,6 +48,13 @@ app = FastAPI(
     version="0.2.0",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def ensure_db_ready(request: Request, call_next):
+    if not _db_initialized:
+        initialize_database_once()
+    return await call_next(request)
 
 app.add_middleware(
     CORSMiddleware,

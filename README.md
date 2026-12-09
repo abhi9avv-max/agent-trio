@@ -67,6 +67,16 @@ gcloud run deploy agent-trio \
 
 ---
 
+## Deploy to Vercel
+
+The repo includes [vercel.json](vercel.json), [api/index.py](api/index.py), and [requirements.txt](requirements.txt) to deploy the Vite frontend and FastAPI serverless backend together:
+
+1. Open [vercel.com/new](https://vercel.com/new) and import `abhi9avv-max/agent-trio` (or run `vercel login && vercel --prod` locally).
+2. *(Optional)* Add `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, and `GEMINI_MODEL=gemini-2.5-flash` in Vercel Project Settings → Environment Variables (defaults to Deterministic Demo Mode).
+3. **Note on SQLite on Vercel**: Serverless functions write SQLite to ephemeral `/tmp/agent_trio.db` per container instance; for durable multi-instance persistence in production, set `DATABASE_URL` to a managed Postgres database.
+
+---
+
 ## Three-Agent System & Roles
 
 1. **Agent 1 — Mastermind (`backend/app/services/mastermind.py`)**

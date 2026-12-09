@@ -12,7 +12,10 @@ load_dotenv(BASE_DIR.parent / ".env")
 class Settings:
     def __init__(self) -> None:
         self.app_env: str = os.getenv("APP_ENV", "development")
-        default_db = f"sqlite:///{(BASE_DIR / 'agent_trio.db').as_posix()}"
+        if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+            default_db = "sqlite:////tmp/agent_trio.db"
+        else:
+            default_db = f"sqlite:///{(BASE_DIR / 'agent_trio.db').as_posix()}"
         self.database_url: str = os.getenv("DATABASE_URL", default_db)
         raw_origins = os.getenv(
             "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
