@@ -47,6 +47,26 @@ Open `http://127.0.0.1:5173/`.
 
 ---
 
+## Deploy to Google Cloud Run
+
+The root [Dockerfile](Dockerfile) builds the React + Vite frontend bundle and serves both `/api/*` and the SPA from FastAPI on `$PORT` (`8080`).
+
+### Option A — Deploy Directly from Google Cloud Shell (Recommended)
+1. Open [Google Cloud Shell](https://shell.cloud.google.com/) and select your GCP project.
+2. Clone and deploy in one step:
+```bash
+git clone https://github.com/abhi9avv-max/agent-trio.git
+cd agent-trio
+gcloud run deploy agent-trio \
+  --source . \
+  --region asia-south1 \
+  --allow-unauthenticated \
+  --set-env-vars="LLM_PROVIDER=demo"
+```
+*(To enable live Gemini planning on Cloud Run, add `--set-env-vars="LLM_PROVIDER=gemini,GEMINI_API_KEY=YOUR_KEY,GEMINI_MODEL=gemini-2.5-flash"` or mount `GEMINI_API_KEY` from Secret Manager.)*
+
+---
+
 ## Three-Agent System & Roles
 
 1. **Agent 1 — Mastermind (`backend/app/services/mastermind.py`)**
