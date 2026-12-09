@@ -67,12 +67,12 @@ gcloud run deploy agent-trio \
 
 ---
 
-## Deploy to Vercel (Services Mode)
+## Deploy to Vercel
 
-The repo is configured with [vercel.json](vercel.json) as a multi-service Vercel project (`frontend` Vite SPA + `backend` FastAPI service):
+The repo is configured with [vercel.json](vercel.json), [api/index.py](api/index.py), and [requirements.txt](requirements.txt) to serve the Vite React SPA at `/` and the FastAPI backend at `/api/*`:
 
-1. Open [vercel.com/new](https://vercel.com/new) and import `abhi9avv-max/agent-trio` (or run `vercel dev` locally after `vercel login`, and `vercel --prod` to deploy).
-2. Vercel routes `/api/(.*)` to the `backend` service (`backend/app/main.py`) and `/(.*)` to the `frontend` service (`frontend/`).
+1. In Vercel Project Settings → **Build and Deployment**, keep **Root Directory** blank (`.`) and **Framework Preset** as **Other** (or **Vite**).
+2. Vercel runs `cd frontend && npm ci && npm run build`, serves `frontend/dist`, and rewrites `/api/(.*)` to `/api/index` (`backend/app/main.py`).
 3. *(Optional)* Add `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`, and `GEMINI_MODEL=gemini-2.5-flash` in Vercel Project Settings → Environment Variables (defaults to Deterministic Demo Mode).
 4. **Note on SQLite on Vercel**: Serverless functions write SQLite to ephemeral `/tmp/agent_trio.db` per container instance; for durable multi-instance persistence in production, set `DATABASE_URL` to a managed Postgres database.
 
